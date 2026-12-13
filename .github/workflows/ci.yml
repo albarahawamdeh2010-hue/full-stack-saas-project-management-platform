@@ -17,6 +17,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: PYTHONPATH=. pytest -q
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -29,3 +30,27 @@ jobs:
           node-version: "22"
       - run: npm install
       - run: npm run build
+
+  docker-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare local environment
+        run: cp .env.example .env
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build and start the full stack
+        run: docker compose up -d --build
+      - name: Apply database migrations
+        run: docker compose exec -T api alembic upgrade head
+      - name: Check API health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail http://localhost:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v

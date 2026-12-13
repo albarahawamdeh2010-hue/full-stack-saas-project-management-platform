@@ -1,51 +1,81 @@
-# FlowForge — Full-Stack SaaS Project Management Platform
+# FlowForge — Full-Stack Project Management Platform
 
-FlowForge is a portfolio-grade, modular project-management SaaS starter built with FastAPI, React + TypeScript, PostgreSQL, Redis, Celery, WebSockets, Docker, and GitHub Actions.
+![CI](https://github.com/albarahawamdeh2010-hue/full-stack-saas-project-management-platform/actions/workflows/ci.yml/badge.svg)
 
-## Current implementation scope
+FlowForge is a full-stack project-management application built as a software engineering portfolio project. It combines a React + TypeScript frontend with a FastAPI backend and a PostgreSQL/Redis service layer.
 
-- Email/password registration and login with Argon2 password hashing.
-- Short-lived JWT access tokens and rotating, revocable refresh tokens.
-- Role-based project permissions (`owner`, `admin`, `member`, `viewer`).
-- Projects, tasks, task comments, activity events, and in-app notifications.
-- Paginated project/task endpoints and task filtering.
-- WebSocket project event channel (authenticated access token).
-- Redis-backed cache helper and Celery background notification task.
-- Alembic migration scaffold, Docker Compose, and CI workflow.
-- React/TypeScript client with login/register and project/task workflows.
+> **Project status:** Source code and automated CI are public. A public hosted demo is not yet configured. GitHub Actions builds the frontend, runs backend tests, and performs a Docker Compose smoke test on pushes and pull requests.
 
-## Run locally
+## Features
+- Account registration and sign-in with Argon2 password hashing.
+- JWT access tokens and rotating, revocable refresh tokens.
+- Project membership and role-based access (owner, admin, member, viewer).
+- Project and task creation, listing, updates, and status tracking.
+- Task comments, activity events, and in-app notifications.
+- FastAPI REST endpoints and authenticated WebSocket project events.
+- PostgreSQL persistence, Redis integration, and a Celery worker.
+- Alembic migration scaffold and Docker Compose development stack.
+- GitHub Actions checks for backend, frontend, and Docker startup.
 
-Requirements: Docker Desktop.
+## Technology
+| Layer | Tools |
+|---|---|
+| Frontend | React, TypeScript, Vite, Lucide |
+| Backend | Python, FastAPI, SQLAlchemy, Pydantic |
+| Authentication | Argon2, JWT |
+| Data | PostgreSQL, SQLite for tests |
+| Background services | Redis, Celery |
+| Realtime | WebSockets |
+| DevOps | Docker, Docker Compose, GitHub Actions, Alembic |
 
-1. Copy `.env.example` to `.env` and replace the development secrets.
-2. Start services: `docker compose up --build`.
-3. Apply migrations in another terminal: `docker compose exec api alembic upgrade head`.
-4. Open the frontend at http://localhost:5173 and API docs at http://localhost:8000/docs.
+## Run with Docker
+Requirements: Docker Desktop with Docker Compose.
 
-The Compose stack uses PostgreSQL, Redis, FastAPI, Celery worker, and Vite.
+1. Clone this repository.
+2. Copy `.env.example` to `.env`.
+3. Replace `SECRET_KEY` with a long random value for any non-local use.
+4. Start services: `docker compose up --build -d`.
+5. Apply migrations: `docker compose exec api alembic upgrade head`.
+6. Open the frontend at http://localhost:5173, API health at http://localhost:8000/health, and API docs at http://localhost:8000/docs.
 
-## Run backend tests
+Stop with `docker compose down`. Add `-v` only if you also want to delete the local PostgreSQL data volume.
 
+## Run tests locally
+Backend:
 ```bash
 cd backend
 python -m venv .venv
-# Activate the environment, then:
+# Activate the virtual environment
 pip install -r requirements-dev.txt
-pytest -q
+PYTHONPATH=. pytest -q
 ```
 
-Tests use an isolated SQLite database and do not require PostgreSQL or Redis.
+Frontend:
+```bash
+cd frontend
+npm install
+npm run build
+```
 
-## Security notes
+## Continuous integration
+Every push to `main` and pull request targeting `main` triggers backend pytest, the frontend TypeScript/Vite production build, and a Docker Compose smoke test that validates configuration, builds and starts services, applies migrations, and checks API health.
 
-This is a learning/portfolio project, not a production-certified service. Before production deployment, add HTTPS termination, secure cookie-based refresh-token transport, CSRF protection if cookies are used, rate limiting, email verification, password reset, secret rotation, audit retention policies, dependency scanning, backups, and a formal threat model. Set strong unique secrets in `.env`; never commit `.env`.
+See the [Actions history](https://github.com/albarahawamdeh2010-hue/full-stack-saas-project-management-platform/actions).
 
-## Architecture
+## Repository layout
+```text
+backend/       FastAPI app, SQLAlchemy models, migrations, tests
+frontend/      React + TypeScript application
+docs/          Architecture notes
+.github/       CI workflow
+docker-compose.yml
+.env.example
+```
 
-- `backend/app`: API, models, schemas, auth, permissions, services, cache, jobs, WebSockets.
-- `backend/alembic`: migration configuration and initial migration.
-- `frontend`: React + TypeScript single-page app.
-- `.github/workflows`: CI checks.
+## Deployment and security notes
+This is a learning/portfolio application, not a production-certified SaaS. Do not use it for sensitive or important business data. Before public production use, it needs a security review and additional hardening, including secure cookie-based refresh-token handling, CSRF protection where applicable, rate limiting, email verification, password reset, secret rotation, backups, dependency scanning, and monitoring. WebSocket connection management is currently in-memory and is not designed for multi-instance horizontal scaling.
 
-See `docs/ARCHITECTURE.md` for design notes.
+Never commit a real `.env` file, API key, password, or production secret. The checked-in `.env.example` contains development-only placeholders.
+
+## License
+No license has been added yet. Until a license is added, the repository is publicly viewable but reuse and redistribution are not automatically granted.

@@ -1,49 +1,51 @@
-# FlowForge — Full-Stack Project Management Platform
+# FlowForge — Full-Stack SaaS Project Management Platform
 
-FlowForge is a portfolio project demonstrating a full-stack project and task management application built with FastAPI, React, TypeScript, and PostgreSQL.
+FlowForge is a portfolio-grade, modular project-management SaaS starter built with FastAPI, React + TypeScript, PostgreSQL, Redis, Celery, WebSockets, Docker, and GitHub Actions.
 
-## Features
+## Current implementation scope
 
-- User registration and login with Argon2 password hashing and JWT access/refresh token handling
-- Projects, project memberships, and role-based permissions
-- Task creation, assignment, status and priority management
-- Comments, activity history, and notifications
-- REST API built with FastAPI and SQLAlchemy
-- Redis cache integration and Celery background-job scaffold
-- Authenticated WebSocket project events
-- React + TypeScript frontend
-- Docker Compose development environment
-- Alembic migration scaffold and GitHub Actions CI
-
-## Tech stack
-
-**Backend:** Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Redis, Celery, WebSockets
-
-**Frontend:** React, TypeScript, Vite
-
-**Tooling:** Docker, Docker Compose, pytest, GitHub Actions
+- Email/password registration and login with Argon2 password hashing.
+- Short-lived JWT access tokens and rotating, revocable refresh tokens.
+- Role-based project permissions (`owner`, `admin`, `member`, `viewer`).
+- Projects, tasks, task comments, activity events, and in-app notifications.
+- Paginated project/task endpoints and task filtering.
+- WebSocket project event channel (authenticated access token).
+- Redis-backed cache helper and Celery background notification task.
+- Alembic migration scaffold, Docker Compose, and CI workflow.
+- React/TypeScript client with login/register and project/task workflows.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env` and update the development values.
-2. Start Docker Desktop (or another Docker Engine).
-3. Run `docker compose up --build` from the repository root.
-4. Open the frontend at `http://localhost:5173`; the API is available at `http://localhost:8000`.
+Requirements: Docker Desktop.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design notes and known limitations.
+1. Copy `.env.example` to `.env` and replace the development secrets.
+2. Start services: `docker compose up --build`.
+3. Apply migrations in another terminal: `docker compose exec api alembic upgrade head`.
+4. Open the frontend at http://localhost:5173 and API docs at http://localhost:8000/docs.
 
-## Tests
+The Compose stack uses PostgreSQL, Redis, FastAPI, Celery worker, and Vite.
 
-Backend tests can be run with:
+## Run backend tests
 
 ```bash
 cd backend
-python -m pip install -r requirements-dev.txt
+python -m venv .venv
+# Activate the environment, then:
+pip install -r requirements-dev.txt
 pytest -q
 ```
 
-The current backend test suite passed in the development environment. The frontend production build and full Docker integration have not yet been verified in this environment; GitHub Actions is configured to run backend tests and the frontend build after dependencies are installed.
+Tests use an isolated SQLite database and do not require PostgreSQL or Redis.
 
-## Security and production notes
+## Security notes
 
-This repository is a learning and portfolio project, not a production-ready hosted service. Use development-only credentials locally. Before production use, add HTTPS, secure cookie and CSRF protections, rate limiting, email verification, password reset, backups, secret rotation, and a deployment-specific security review.
+This is a learning/portfolio project, not a production-certified service. Before production deployment, add HTTPS termination, secure cookie-based refresh-token transport, CSRF protection if cookies are used, rate limiting, email verification, password reset, secret rotation, audit retention policies, dependency scanning, backups, and a formal threat model. Set strong unique secrets in `.env`; never commit `.env`.
+
+## Architecture
+
+- `backend/app`: API, models, schemas, auth, permissions, services, cache, jobs, WebSockets.
+- `backend/alembic`: migration configuration and initial migration.
+- `frontend`: React + TypeScript single-page app.
+- `.github/workflows`: CI checks.
+
+See `docs/ARCHITECTURE.md` for design notes.
